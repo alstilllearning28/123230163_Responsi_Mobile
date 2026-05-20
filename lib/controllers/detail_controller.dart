@@ -11,9 +11,8 @@ class DetailController extends GetxController {
     try {
       isLoading(true);
       error('');
-      final apiService = ApiService();
-      final showData = await apiService.getShowDetail(showId);
-       // show(showData);
+      final showData = await ApiService.fetchShowDetails(showId);
+      show.value = showData;
     } catch (e) {
       error(e.toString());
     } finally {

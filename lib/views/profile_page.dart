@@ -1,44 +1,95 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../controllers/auth_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'login_page.dart';
+
+class ProfileController extends GetxController {
+  var email = ''.obs;
+  var gameCount = 0.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadUserData();
+  }
+
+  void loadUserData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    email.value = prefs.getString('email') ?? 'No Email';
+
+    final box = Hive.box('library');
+    gameCount.value = box.length;
+  }
+
+  void logout() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.clear(); 
+    Get.offAll(() => LoginPage()); 
+  }
+}
+
 
 class ProfilePage extends StatelessWidget {
-  final authCtrl = Get.find<AuthController>();
+  final profileCtrl = Get.put(ProfileController());
 
   @override
   Widget build(BuildContext context) {
+    profileCtrl.loadUserData();
+
     return Scaffold(
-      appBar: AppBar(title: Text('Profil'), centerTitle: true, backgroundColor: Colors.transparent, elevation: 0),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CircleAvatar(radius: 50, backgroundColor: Colors.grey, child: Icon(Icons.person, size: 50, color: Colors.white)),
-              SizedBox(height: 16),
-              Obx(() => Text(authCtrl.username.value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
-              SizedBox(height: 24),
-              Text(
-                'Kesan: Praktikum mobile itu GG!\nPesan: Kirim salam sama yang namanya... (Lanjutkan bila bilang)', // Tambahan kesan pesan
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
-              ),
-              SizedBox(height: 40),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      appBar: AppBar(
+        title: Text('Profil'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          children: [
+            SizedBox(height: 40),
+            // Ikon Avatar
+            CircleAvatar(
+              radius: 50,
+              backgroundColor: Colors.grey[800],
+              child: Icon(Icons.person, size: 60, color: Colors.white),
+            ),
+            SizedBox(height: 40),
+            
+            // Baris Email
+            Obx(() => Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Email:', style: TextStyle(fontSize: 16, color: Colors.grey)),
+                Text(profileCtrl.email.value, style: TextStyle(fontSize: 16)),
+              ],
+            )),
+            SizedBox(height: 16),
+            Obx(() => Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Games Dimiliki:', style: TextStyle(fontSize: 16, color: Colors.grey)),
+                Text('${profileCtrl.gameCount.value}', style: TextStyle(fontSize: 16)),
+              ],
+            )),
+            Spacer(),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blueAccent,
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)
                   ),
-                  onPressed: authCtrl.logout, // Tombol logout fungsional
-                  child: Text('Logout', style: TextStyle(fontSize: 18, color: Colors.white)),
                 ),
+                onPressed: () => profileCtrl.logout(),
+                child: Text('Logout', style: TextStyle(color: Colors.white, fontSize: 16)),
               ),
-            ],
-          ),
+            ),
+            SizedBox(height: 20),
+          ],
         ),
       ),
     );

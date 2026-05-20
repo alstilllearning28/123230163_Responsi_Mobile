@@ -9,45 +9,84 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Browsen Game'), backgroundColor: Colors.transparent, elevation: 0),
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        title: Text('Browse Games', style: TextStyle(color: Colors.white)),
+        backgroundColor: Colors.black,
+        elevation: 0,
+        centerTitle: true,
+      ),
       body: Obx(() {
         if (homeCtrl.isLoading.value) {
           return Center(child: CircularProgressIndicator(color: Colors.blue)); 
         }
-        return GridView.builder(
+        
+        return ListView.builder(
           padding: EdgeInsets.all(8),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2, childAspectRatio: 0.7,
-            crossAxisSpacing: 10, mainAxisSpacing: 10,
-          ),
           itemCount: homeCtrl.showList.length,
           itemBuilder: (context, index) {
-            final show = homeCtrl.showList[index];
-            return GestureDetector(
-              onTap: () => Get.to(() => DetailPage(showId: show.id)), 
+            final game = homeCtrl.showList[index];
+            
+            return InkWell(
+              onTap: () => Get.to(() => DetailPage(showId: game.id)), 
               child: Card(
                 color: Colors.grey[900],
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                margin: EdgeInsets.only(bottom: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                child: Row(
                   children: [
-                    Expanded(child: Image.network(show.imageUrl, fit: BoxFit.cover, width: double.infinity)),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
+                    // Thumbnail
+                    ClipRRect(
+                      borderRadius: BorderRadius.horizontal(left: Radius.circular(12)),
+                      child: Image.network(
+                        game.thumbnail, 
+                        width: 120,
+                        height: 90,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Container(
+                          width: 120, height: 90, color: Colors.grey[800],
+                          child: Icon(Icons.broken_image, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    // Info Game
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(show.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            game.title, 
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          SizedBox(height: 6),
                           Row(
                             children: [
-                              Icon(Icons.star, color: Colors.amber, size: 14),
-                              SizedBox(width: 4),
-                              Text(show.rating.toString()),
+                              Container(
+                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[800],
+                                  borderRadius: BorderRadius.circular(4)
+                                ),
+                                child: Text(game.genre, style: TextStyle(color: Colors.white70, fontSize: 10)),
+                              ),
+                              SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  game.platform,
+                                  style: TextStyle(color: Colors.white54, fontSize: 10),
+                                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ],
                           )
                         ],
                       ),
-                    )
+                    ),
+                    Icon(Icons.chevron_right, color: Colors.white54),
+                    SizedBox(width: 8),
                   ],
                 ),
               ),

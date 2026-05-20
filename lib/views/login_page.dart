@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/auth_controller.dart';
 
 class LoginPage extends StatelessWidget {
-  final userCtrl = TextEditingController();
+  final emailCtrl = TextEditingController();
   final passCtrl = TextEditingController();
   final authCtrl = Get.put(AuthController());
 
@@ -20,10 +20,10 @@ class LoginPage extends StatelessWidget {
             Text('Hydra Game', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             SizedBox(height: 40),
             TextField(
-              controller: userCtrl,
+              controller: emailCtrl,
               decoration: InputDecoration(
                 prefixIcon: Icon(Icons.person),
-                hintText: 'Username',
+                hintText: 'Email',
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(30)),
               ),
             ),
@@ -43,10 +43,10 @@ class LoginPage extends StatelessWidget {
               height: 50,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black,
+                  backgroundColor: Colors.blue,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                 ),
-                onPressed: () => authCtrl.login(userCtrl.text, passCtrl.text),
+                onPressed: () => authCtrl.login(emailCtrl.text, passCtrl.text),
                 child: Text('Login', style: TextStyle(fontSize: 18, color: Colors.white)),
               ),
             ),

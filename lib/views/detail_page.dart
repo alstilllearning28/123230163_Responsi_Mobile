@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import '../controllers/detail_controller.dart';
-import '../models/show_model.dart';
 
 class DetailPage extends StatelessWidget {
   final int showId;
@@ -11,128 +11,146 @@ class DetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    detailCtrl.fetchShowDetail(showId);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      detailCtrl.fetchShowDetail(showId);
+    });
 
     return Scaffold(
+      backgroundColor: Colors.black,
       appBar: AppBar(
-        title: Text('Show Detail'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+        title: Text('Detail', style: TextStyle(color: Colors.white)),
+        backgroundColor: Colors.black,
+        iconTheme: IconThemeData(color: Colors.white),
+        centerTitle: true,
       ),
       body: Obx(() {
         if (detailCtrl.isLoading.value) {
-          return Center(
-            child: CircularProgressIndicator(color: Colors.blue),
-          );
+          return Center(child: CircularProgressIndicator(color: Colors.blue));
         }
 
         if (detailCtrl.error.isNotEmpty) {
-          return Center(
-            child: Text('Error: ${detailCtrl.error.value}'),
-          );
+          return Center(child: Text('Error: ${detailCtrl.error.value}', style: TextStyle(color: Colors.white)));
         }
 
         if (detailCtrl.show.value == null) {
-          return Center(
-            child: Text('No data available'),
-          );
+          return Center(child: Text('No data available', style: TextStyle(color: Colors.white)));
         }
 
-        final show = detailCtrl.show.value!;
+        final game = detailCtrl.show.value!;
+        final box = Hive.box('library');
+        final isOwned = box.containsKey(game.id); 
 
         return SingleChildScrollView(
-          padding: EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Image
-              show.imageUrl.isNotEmpty
-                  ? Image.network(
-                      show.imageUrl,
-                      height: 300,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    )
-                  : Container(
-                      height: 300,
-                      width: double.infinity,
-                      color: Colors.grey[800],
-                      child: Icon(Icons.image_not_supported),
+              Image.network(
+                game.thumbnail, 
+                width: double.infinity, 
+                height: 220, 
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stack) => Container(height: 220, color: Colors.grey[900]),
+              ),
+              
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Genre & Platform
+                    Row(
+                      children: [
+                        Text(game.genre, style: TextStyle(color: Colors.white70, fontSize: 12)),
+                        SizedBox(width: 10),
+                        Text(game.platform, style: TextStyle(color: Colors.white70, fontSize: 12)),
+                      ],
                     ),
-              SizedBox(height: 20),
+                    SizedBox(height: 8),
 
-              // Title
-              Text(
-                show.name,
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: 10),
+                    // Judul
+                    Text(
+                      game.title, 
+                      style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                    ),
+                    SizedBox(height: 12),
 
-              // Rating
-              Row(
-                children: [
-                  Icon(Icons.star, color: Colors.amber, size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'Rating: ${show.rating}',
-                    style: TextStyle(fontSize: 16),
-                  ),
-                ],
-              ),
-              SizedBox(height: 15),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _buildInfoColumn('Release Date', game.releaseDate ?? '-'),
+                        _buildInfoColumn('Publisher', game.publisher ?? '-'),
+                        _buildInfoColumn('Developer', game.developer ?? '-'),
+                      ],
+                    ),
+                    SizedBox(height: 24),
 
-              // Genres
-              if (show.genres.isNotEmpty) ...[
-                Text(
-                  'Genres',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: show.genres
-                      .map(
-                        (genre) => Chip(
-                          label: Text(genre),
-                          backgroundColor: Colors.grey[800],
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isOwned ? Colors.grey[800] : Colors.blueAccent,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                      )
-                      .toList(),
-                ),
-                SizedBox(height: 15),
-              ],
+                        onPressed: isOwned ? null : () {
+                          final gameData = {
+                            'id': game.id,
+                            'name': game.title,
+                            'platform': game.platform,
+                            'genre': game.genre,
+                            'imageUrl': game.thumbnail,
+                          };
+                          box.put(game.id, gameData);
+                          
+                          detailCtrl.show.refresh(); 
 
-              // Summary
-              Text(
-                'Summary',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: 8),
-              Text(
-                show.summary,
-                style: TextStyle(fontSize: 14, height: 1.5),
-              ),
-              SizedBox(height: 30),
+                          Get.snackbar(
+                            'Berhasil', 
+                            '${game.title} ditambahkan ke library',
+                            backgroundColor: Colors.green,
+                            colorText: Colors.white,
+                            snackPosition: SnackPosition.BOTTOM,
+                          );
+                        },
+                        child: Text(
+                          isOwned ? 'Masuk ke dalam Library' : 'Tambahkan ke Library',
+                          style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 24),
 
-              // Action buttons
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    // TODO: Implement add to library
-                    Get.snackbar('Success', 'Added to library');
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue,
-                    padding: EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  child: Text('Add to Library'),
+                    Text('Overview', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                    SizedBox(height: 8),
+                    Text(
+                      game.description ?? 'No description available.',
+                      style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.5),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         );
       }),
+    );
+  }
+
+  Widget _buildInfoColumn(String title, String value) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: TextStyle(color: Colors.grey, fontSize: 10)),
+          SizedBox(height: 4),
+          Text(
+            value, 
+            style: TextStyle(color: Colors.white, fontSize: 12),
+            maxLines: 1, 
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
     );
   }
 }

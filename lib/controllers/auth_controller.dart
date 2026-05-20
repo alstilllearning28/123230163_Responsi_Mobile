@@ -4,7 +4,7 @@ import '../views/login_page.dart';
 import '../views/main_navigation.dart';
 
 class AuthController extends GetxController {
-  var username = ''.obs;
+  var email = ''.obs;
 
   @override
   void onInit() {
@@ -14,17 +14,17 @@ class AuthController extends GetxController {
 
   void loadUser() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    username.value = prefs.getString('username') ?? 'User';
+    email.value = prefs.getString('email') ?? 'User';
   }
 
-  void login(String user, String password) async {
-    if (user.isNotEmpty && password.isNotEmpty) {
+  void login(String email, String password) async {
+    if (email.isNotEmpty && password.isNotEmpty) {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setBool('isLoggedIn', true);
-      await prefs.setString('username', user);
+      await prefs.setString('email', email);
       Get.offAll(() => MainNavigation());
     } else {
-      Get.snackbar('Error', 'Isi username dan pasasword');
+      Get.snackbar('Error', 'Isi email dan password');
     }
   }
 

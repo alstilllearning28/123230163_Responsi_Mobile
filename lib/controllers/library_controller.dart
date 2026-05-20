@@ -3,22 +3,20 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 class LibraryController extends GetxController {
   final box = Hive.box('library');
-  var favorites = [].obs;
+  var library = [].obs;
 
   @override
   void onInit() {
-    loadFavorites();
+    loadLibrary();
     super.onInit();
   }
 
-  void loadFavorites() {
-    favorites.assignAll(box.values.toList());
+  void loadLibrary() {
+    library.assignAll(box.values.toList());
   }
 
-  void removeFavorite(int id) {
+  void removeLibrary(int id) {
     box.delete(id);
-    loadFavorites();
+    loadLibrary();
   }
 }
-
-

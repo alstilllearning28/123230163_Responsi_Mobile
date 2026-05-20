@@ -10,7 +10,7 @@ class LibraryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      libCtrl.loadFavorites();
+      libCtrl.loadLibrary();
     });
 
     return Scaffold(
@@ -23,8 +23,7 @@ class LibraryPage extends StatelessWidget {
         elevation: 0,
       ),
       body: Obx(() {
-        // Tampilan jika library kosong
-        if (libCtrl.favorites.isEmpty) {
+        if (libCtrl.library.isEmpty) {
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -40,12 +39,11 @@ class LibraryPage extends StatelessWidget {
           );
         }
 
-        // Tampilan list library
         return ListView.builder(
-          itemCount: libCtrl.favorites.length,
+          itemCount: libCtrl.library.length,
           padding: EdgeInsets.symmetric(vertical: 10),
           itemBuilder: (context, index) {
-            final item = libCtrl.favorites[index];
+            final item = libCtrl.library[index];
             
             return Card(
               color: Colors.grey[900],
@@ -93,7 +91,7 @@ class LibraryPage extends StatelessWidget {
                   icon: Icon(Icons.delete, color: Colors.redAccent),
                   onPressed: () {
       
-                   // libCtrl.removeLibrary(item['id']);
+                   libCtrl.removeLibrary(item['id']);
                     Get.snackbar(
                       'Dihapus',
                       '${item['name']} telah dihapus dari library',
